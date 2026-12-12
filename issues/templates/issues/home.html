@@ -1,0 +1,217 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resolve | Quality Engineering</title>
+    <link rel="stylesheet" href="{% static 'issues/style.css' %}">
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>Resolve</h1>
+        <p>Intelligent Issue Reproduction & Testing Platform</p>
+    </div>
+
+    <a href="/demo/" class="btn secondary">Demo Website</a>
+</header>
+
+<main class="container">
+
+    <h2>Issue Overview</h2>
+
+    <section class="stats">
+
+        <div class="stat">
+            <p>Total Issues</p>
+            <h2 class="blue">{{ total_issues }}</h2>
+        </div>
+
+        <div class="stat">
+            <p>Failed Tests</p>
+            <h2 class="red">{{ failed_tests }}</h2>
+        </div>
+
+        <div class="stat">
+            <p>Passed Tests</p>
+            <h2 class="green">{{ passed_tests }}</h2>
+        </div>
+
+        <div class="stat">
+            <p>Verified Fixes</p>
+            <h2 class="purple">{{ verified_fixes }}</h2>
+        </div>
+
+    </section>
+
+    <div class="layout">
+
+        <section class="card">
+
+            <h2>Report a New Issue</h2>
+
+            <p class="muted">
+                Document a problem and reproduce it automatically.
+            </p>
+
+            <form method="POST">
+                {% csrf_token %}
+                {{ form.as_p }}
+
+                <button type="submit">
+                    + Submit Issue
+                </button>
+            </form>
+
+        </section>
+
+        <section>
+
+            <h2>Recent Issues</h2>
+
+            {% for issue in issues %}
+
+            <article class="card issue">
+
+                <div class="issue-header">
+
+                    <span class="issue-id">
+                        ISSUE #{{ issue.id }}
+                    </span>
+
+                    <span class="badge {{ issue.last_test_result|lower }}">
+                        {{ issue.last_test_result }}
+                    </span>
+
+                </div>
+
+                <h3>{{ issue.title }}</h3>
+
+                <p>{{ issue.description }}</p>
+
+                <p>
+                    <strong>Steps:</strong>
+                    {{ issue.steps|default:"No steps provided" }}
+                </p>
+
+                <p class="muted">
+                    Status: {{ issue.status }} |
+                    {{ issue.created_at|date:"d M Y, H:i" }}
+                </p>
+
+                {% if issue.similar_issue %}
+
+                    <div class="duplicate">
+                        <strong>Potential Duplicate Detected</strong>
+
+                        <p>
+                            Similar issue: {{ issue.similar_issue.title }}
+                        </p>
+
+                        <p>
+                            Similarity: {{ issue.similarity_score }}%
+                        </p>
+                    </div>
+
+                {% endif %}
+
+                <p>
+                    Previous Result:
+                    {{ issue.previous_test_result }}
+                </p>
+
+                {% if issue.fix_verified %}
+
+                    <p class="green">
+                        ✓ Fix Verified Successfully
+                    </p>
+
+                {% else %}
+
+                    <p class="muted">Fix Not Verified</p>
+
+                {% endif %}
+
+                {% if issue.last_test_details %}
+
+                    <div class="details">{{ issue.last_test_details }}</div>
+
+                {% endif %}
+
+                <h4>Recorded Actions</h4>
+
+                {% for action in issue.recorded_actions %}
+
+                    <span class="action">
+                        {{ forloop.counter }}. {{ action|title }}
+                    </span>
+
+                {% empty %}
+
+                    <p class="muted">No actions recorded.</p>
+
+                {% endfor %}
+
+                <div class="actions">
+
+                    <form method="POST"
+                          action="{% url 'run_test' issue.id %}">
+
+                        {% csrf_token %}
+
+                        <button type="submit">
+
+                            {% if issue.recorded_actions %}
+                                Replay Actions
+                            {% else %}
+                                Run Demo Test
+                            {% endif %}
+
+                        </button>
+
+                    </form>
+
+                    <a class="btn secondary"
+                       href="{% url 'record_demo' issue.id %}">
+                        Record Actions
+                    </a>
+
+                    {% if issue.recorded_actions %}
+
+                        <a class="btn secondary"
+                           href="{% url 'download_test' issue.id %}">
+                            Download Test
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            </article>
+
+            {% empty %}
+
+                <div class="card">
+                    <p>No issues reported yet.</p>
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+    </div>
+
+</main>
+
+<footer>
+    Resolve | Automated Issue Reproduction & Quality Engineering
+</footer>
+
+</body>
+</html>

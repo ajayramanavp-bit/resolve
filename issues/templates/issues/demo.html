@@ -1,0 +1,115 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resolve | Testing Sandbox</title>
+    <link rel="stylesheet" href="{% static 'issues/style.css' %}">
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>Resolve Sandbox</h1>
+        <p>Controlled testing environment</p>
+    </div>
+
+    <a class="btn secondary" href="/">Dashboard</a>
+</header>
+
+<main class="container">
+
+    <div class="card">
+
+        <h2>Demo Application</h2>
+
+        <p class="muted">
+            Interact with the application to reproduce an issue.
+        </p>
+
+        <button id="login" onclick="loginUser()">Login</button>
+
+        <p id="result" class="green"></p>
+
+        <button id="search" onclick="searchItems()">Search</button>
+
+        <p id="search-result"></p>
+
+    </div>
+
+    {% if issue %}
+
+        <div class="card" style="margin-top: 24px;">
+
+            <h2>Action Recorder</h2>
+
+            <p class="blue">
+                Recording: {{ issue.title }}
+            </p>
+
+            <div class="details" id="recording">
+                No actions recorded.
+            </div>
+
+            <form method="POST" style="margin-top: 20px;">
+
+                {% csrf_token %}
+
+                <input type="hidden" name="actions" id="actions">
+
+                <button id="save" type="submit" disabled>
+                    Save Recording
+                </button>
+
+            </form>
+
+        </div>
+
+    {% endif %}
+
+</main>
+
+<script>
+
+    const actions = [];
+
+    function record(action) {
+
+        actions.push(action);
+
+        if (document.getElementById("actions")) {
+
+            document.getElementById("actions").value =
+                JSON.stringify(actions);
+
+            document.getElementById("recording").innerText =
+                actions.join(" -> ");
+
+            document.getElementById("save").disabled = false;
+        }
+    }
+
+    function loginUser() {
+
+        record("login");
+
+        document.getElementById("result").innerText =
+            "Login successful";
+    }
+
+    function searchItems() {
+
+        record("search");
+
+        throw new Error("Search service unavailable");
+    }
+
+</script>
+
+</body>
+</html>

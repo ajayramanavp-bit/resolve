@@ -1,0 +1,11 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+db.sqlite3
+.env
+.pytest_cache/
+.vscode/
+test_issue_*.py
+playwright-report/
+test-results/
