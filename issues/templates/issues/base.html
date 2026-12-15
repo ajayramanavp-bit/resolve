@@ -1,0 +1,16 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Resolve{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'issues/style.css' %}">
+</head>
+<body>
+<nav>
+    <a class="brand" href="{% url 'home' %}"><span>R</span> Resolve</a>
+    <a href="{% url 'shop' %}" target="_blank">Sample shop ↗</a>
+</nav>
+<main>{% block content %}{% endblock %}</main>
+</body>
+</html>
