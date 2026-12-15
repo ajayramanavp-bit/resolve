@@ -160,6 +160,7 @@
 
                 <div class="actions">
 
+                    {% if issue.recorded_actions %}
                     <form method="POST"
                           action="{% url 'run_test' issue.id %}">
 
@@ -167,15 +168,12 @@
 
                         <button type="submit">
 
-                            {% if issue.recorded_actions %}
-                                Replay Actions
-                            {% else %}
-                                Run Demo Test
-                            {% endif %}
+                            Replay Actions
 
                         </button>
 
                     </form>
+                    {% endif %}
 
                     <a class="btn secondary"
                        href="{% url 'record_demo' issue.id %}">
