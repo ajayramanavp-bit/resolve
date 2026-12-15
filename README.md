@@ -2,57 +2,98 @@
 
 **Turn a bug report into proof, and prove the fix.**
 
-A tester records the bug in Chrome DevTools. Resolve replays it in a real
-browser, reports what happened step by step, saves a screenshot and trace,
-and exports a regression test. After the developer fixes the code, one click
-verifies the fix.
+Bug reports often say "it doesn't work", and developers spend time trying to
+reproduce them. Resolve takes a browser recording of the bug, replays it in a
+real browser and shows exactly which step failed. After the fix, the same
+recording confirms the bug is gone.
 
-## Try it
+![A confirmed bug with step results and a screenshot](docs/bug-confirmed.png)
 
-    python -m venv venv
-    venv\Scripts\activate          # macOS/Linux: source venv/bin/activate
-    python -m pip install -r requirements.txt
-    python -m playwright install chromium
-    python manage.py migrate
-    python manage.py seed_demo
-    python manage.py runserver
+## Features
 
-Open http://127.0.0.1:8000/, open the coupon issue and click **Run in browser**.
-It reports **Bug confirmed**. Then, in `issues/templates/issues/shop.html`,
-change `cart-total` to `total`, save and click **Run again**: **Fix verified**.
-
-## Using your own recording
-
-1. In Chrome DevTools open **Recorder** and record the steps.
-2. **Add assertion** as the last step, describing what *should* appear.
-3. Export as JSON and import it on the issue.
-
-| Verdict | Meaning |
-| --- | --- |
-| Reproduced | The expected result did not appear |
-| Not reproduced | The expected result appeared |
-| Could not run | An earlier step failed, so nothing is proven |
+- **Replay real recordings** exported from Chrome DevTools Recorder
+- **Step-by-step results** with expected and actual values
+- **Evidence** for each run: screenshot, page errors and a Playwright trace
+- **Fix verification**: marked verified only if the bug was reproduced first
+- **Regression tests**: download the recording as a Pytest test
+- **Duplicate hints** using TF-IDF text similarity
 
 ## How it works
 
-`recorder.py` validates the file, `replay.py` drives Playwright,
-`export.py` writes the Pytest test, `similarity.py` flags likely duplicates
-with TF-IDF text similarity.
+```mermaid
+flowchart LR
+    A[Record bug in Chrome] --> B[Import JSON into Resolve]
+    B --> C[Replay with Playwright]
+    C --> D{Result}
+    D -->|Expected result missing| E[Bug confirmed]
+    D -->|Expected result shown| F[Not reproduced / Fix verified]
+    D -->|An earlier step failed| G[Could not run]
+```
+
+## Tech stack
+
+Python 3.12+, Django 5.2, Playwright, scikit-learn, SQLite, Pytest
+
+## Getting started
+
+```bash
+git clone https://github.com/ajayramanavp-bit/resolve
+cd resolve
+python -m venv venv
+venv\Scripts\activate          # macOS/Linux: source venv/bin/activate
+python -m pip install -r requirements.txt
+python -m playwright install chromium
+python manage.py migrate
+python manage.py seed_demo
+python manage.py runserver
+```
+
+Open http://127.0.0.1:8000/.
+
+## Demo
+
+The project includes a small sample shop with a deliberate bug: the coupon
+`SAVE10` does not reduce the total.
+
+1. Open the coupon issue and click **Run in browser**. Result: **Bug confirmed**.
+2. In `issues/templates/issues/shop.html`, change `cart-total` to `total` and save.
+3. Click **Run again**. Result: **Fix verified**.
+
+## Using your own recording
+
+1. In Chrome DevTools, open **Recorder** and record the steps.
+2. Use **Add assertion** as the last step to describe what *should* appear.
+3. Export as JSON and import it on the issue.
+
+To test an app at another address, set `RESOLVE_ALLOWED_ORIGINS`
+(comma-separated). For password fields, set `RESOLVE_TEST_PASSWORD`.
+
+## Project structure
+
+| File | Purpose |
+| --- | --- |
+| `issues/recorder.py` | Validates the uploaded recording |
+| `issues/replay.py` | Runs each step in a browser and decides the result |
+| `issues/export.py` | Writes the Pytest regression test |
+| `issues/similarity.py` | Finds likely duplicate reports |
+| `issues/views.py` | Handles the web pages and buttons |
+| `issues/models.py` | Defines the stored issue data |
+
+## Running the tests
+
+```bash
+python -m pytest -v
+```
 
 ## Limitations
 
-- Runs locally; there is no login yet.
-- Only addresses in `RESOLVE_ALLOWED_ORIGINS` can be opened. Redirects and
-  in-page requests are not restricted.
-- Passwords come from `RESOLVE_TEST_PASSWORD`. Traces can contain typed
-  values, so use test accounts.
+- Designed to run locally; there is no user login yet.
+- Supports navigate, click, change, Enter/Tab/Escape and wait-for-element steps.
+- Redirects and in-page requests are not limited by the address allow-list.
+- Passwords are not stored, but traces can contain typed values. Use test accounts.
 - Runs happen inside the web request, so slow flows make the page wait.
 
 ## How I built this
 
 I took help from AI (Claude) to build this project. I am learning how the
 code works, testing it and improving it step by step.
-
-## Tests
-
-    python -m pytest -v
