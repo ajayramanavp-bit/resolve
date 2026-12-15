@@ -1,5 +1,7 @@
 # Resolve
 
+[![Tests](https://github.com/ajayramanavp-bit/resolve/actions/workflows/tests.yml/badge.svg)](https://github.com/ajayramanavp-bit/resolve/actions/workflows/tests.yml)
+
 **Turn a bug report into proof, and prove the fix.**
 
 Bug reports often say "it doesn't work", and developers spend time trying to
