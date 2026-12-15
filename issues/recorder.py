@@ -96,3 +96,21 @@ def parse_flow(raw):
             "End the recording with 'Add assertion' describing what SHOULD appear."
         )
     return parsed
+
+
+def describe(step):
+    """One plain sentence for a step, shown on the issue page."""
+    kind = step["type"]
+    if kind == "navigate":
+        return f"Open {step['url']}"
+    if kind == "press":
+        return f"Press {step['key']}"
+    if kind == "click":
+        return f"Click {step['selector']}"
+    if kind == "change":
+        value = "(password)" if step["secret"] else f'"{step["value"]}"'
+        return f"Enter {value} into {step['selector']}"
+    if step["text"] is None:
+        return f"Expect {step['selector']} to be visible"
+    return f'Expect {step["selector"]} to show "{step["text"]}"'
+

@@ -1,87 +1,31 @@
-
 # Resolve
 
-### Intelligent Issue Reproduction & Testing Platform
+**Turn a bug report into proof, and prove the fix.**
 
-Resolve is a web-based software quality engineering
-prototype designed to simplify bug reporting,
-issue reproduction, debugging and fix verification.
+A tester records the bug in Chrome DevTools. Resolve replays it in a real
+browser, reports what happened step by step, saves a screenshot and trace,
+and exports a regression test. After the developer fixes the code, one click
+verifies the fix.
 
-## Problem Statement
-
-Traditional bug reproduction requires testers and
-developers to manually recreate reported issues.
-This can increase debugging time and repetitive work.
-
-Resolve combines issue management, browser automation
-and text similarity analysis into a unified workflow.
-
-## Key Features
-
-- Bug reporting and persistent database storage
-- User action recording and replay
-- Automated browser testing using Playwright
-- JavaScript error capture
-- NLP-based duplicate issue detection
-- Automated fix verification
-- Downloadable Python test scripts
-- Quality engineering dashboard
-- Automated application tests using Pytest
-
-## Technology Stack
-
-- Python 3.12
-- Django 5.2
-- SQLite
-- Playwright
-- Scikit-learn
-- Pytest
-- HTML, CSS and JavaScript
-
-## How It Works
-
-1. Submit a bug report.
-2. Detect potentially similar existing reports.
-3. Record interactions on the testing sandbox.
-4. Replay recorded actions using Playwright.
-5. Capture failures and JavaScript errors.
-6. Retest after a developer applies a fix.
-7. Generate reusable automated test scripts.
-
-## Installation
-
-Create a virtual environment:
+## Try it
 
     python -m venv venv
-
-Activate it on Windows:
-
-    venv\Scripts\activate
-
-Install dependencies:
-
+    venv\Scripts\activate          # macOS/Linux: source venv/bin/activate
     python -m pip install -r requirements.txt
-
-Install the testing browser:
-
     python -m playwright install chromium
-
-Initialize the database:
-
     python manage.py migrate
-
-Start the application:
-
+    python manage.py seed_demo
     python manage.py runserver
 
-Open http://127.0.0.1:8000/ in your browser.
+Open http://127.0.0.1:8000/, open the coupon issue and click **Run in browser**.
+It reports **Bug confirmed**. Then, in `issues/templates/issues/shop.html`,
+change `cart-total` to `total`, save and click **Run again**: **Fix verified**.
 
-## Replaying a Chrome Recorder flow
+## Using your own recording
 
-1. In Chrome DevTools, open the Recorder panel and record the steps that show the bug.
-2. Use **Add assertion** as the last step to describe what *should* appear.
-3. Export the recording as JSON and import it on the issue.
-4. Click **Run Flow**.
+1. In Chrome DevTools open **Recorder** and record the steps.
+2. **Add assertion** as the last step, describing what *should* appear.
+3. Export as JSON and import it on the issue.
 
 | Verdict | Meaning |
 | --- | --- |
@@ -89,47 +33,21 @@ Open http://127.0.0.1:8000/ in your browser.
 | Not reproduced | The expected result appeared |
 | Could not run | An earlier step failed, so nothing is proven |
 
-Only addresses in `RESOLVE_ALLOWED_ORIGINS` can be opened (comma-separated).
-Password fields are not stored: set `RESOLVE_TEST_PASSWORD` on the server.
-Traces can contain typed values, so use test accounts only.
+## How it works
 
-Supported steps: navigate, click, change, Enter/Tab/Escape, waitForElement.
-Redirects and in-page requests to other addresses are not restricted, and
-there is no login yet, so run Resolve locally only.
+`recorder.py` validates the file, `replay.py` drives Playwright,
+`export.py` writes the Pytest test, `similarity.py` flags likely duplicates
+with TF-IDF text similarity.
 
-## Running Application Tests
+## Limitations
+
+- Runs locally; there is no login yet.
+- Only addresses in `RESOLVE_ALLOWED_ORIGINS` can be opened. Redirects and
+  in-page requests are not restricted.
+- Passwords come from `RESOLVE_TEST_PASSWORD`. Traces can contain typed
+  values, so use test accounts.
+- Runs happen inside the web request, so slow flows make the page wait.
+
+## Tests
 
     python -m pytest -v
-
-## NLP-Based Similarity Detection
-
-Resolve uses TF-IDF vectorization and cosine
-similarity to identify potentially duplicate reports.
-
-The system uses a configurable-in-code similarity
-threshold of 40 percent for this prototype.
-
-## Current Scope and Limitations
-
-Resolve is a local development prototype.
-
-Action recording and automated reproduction currently
-support Login and Search interactions within a
-controlled testing sandbox.
-
-Duplicate detection relies on textual similarity
-rather than deep semantic understanding.
-
-## Future Enhancements
-
-- Browser extension for external websites
-- Network request and response logging
-- Complete automated test execution history
-- Screenshot and video evidence
-- CI/CD integration
-- Semantic duplicate detection
-- Multi-user authentication and permissions
-
-## Author
-
-Ajay Ramana
