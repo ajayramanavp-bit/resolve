@@ -1,0 +1,67 @@
+{% extends "issues/base.html" %}
+{% block title %}#{{ issue.id }} {{ issue.title }} · Resolve{% endblock %}
+{% block content %}
+<a class="back" href="{% url 'home' %}">← All issues</a>
+<header class="page">
+    <h1>{{ issue.title }}</h1>
+    <p>{{ issue.description }}</p>
+    {% if issue.steps %}<p><b>Expected:</b> {{ issue.steps }}</p>{% endif %}
+    {% if issue.similar_issue %}
+    <p class="notice">Possible duplicate of
+        <a href="{% url 'detail' issue.similar_issue.id %}">{{ issue.similar_issue.title }}</a>
+        ({{ issue.similarity_score }}% text similarity)</p>
+    {% endif %}
+</header>
+
+<section class="verdict {{ issue.state.1 }}">
+    <div>
+        <h2>{{ issue.state.0 }}</h2>
+        <p>{{ issue.state.2 }}</p>
+        {% if issue.last_run_at %}<small>Last run {{ issue.last_run_at|date:"d M Y, H:i" }} UTC</small>{% endif %}
+    </div>
+    {% if issue.flow %}
+    <form method="post" action="{% url 'run_flow' issue.id %}"
+          onsubmit="this.querySelector('button').textContent='Running…'; this.querySelector('button').disabled=true">
+        {% csrf_token %}
+        <button type="submit">{% if issue.last_run_at %}Run again{% else %}Run in browser{% endif %}</button>
+    </form>
+    {% endif %}
+</section>
+
+<div class="columns">
+    <section class="card">
+        <h2>Steps</h2>
+        {% if issue.step_results %}
+        <ol class="steps">
+            {% for step in issue.step_results %}<li class="{{ step.status }}">{{ step.text }}</li>{% endfor %}
+        </ol>
+        {% elif issue.flow %}
+        <p class="muted">{{ issue.flow|length }} steps imported. Run them to see each result.</p>
+        {% else %}
+        <p class="muted">In Chrome DevTools open Recorder, record the bug, add an assertion, then export as JSON.</p>
+        {% endif %}
+        {% if issue.last_test_details %}<pre>{{ issue.last_test_details }}</pre>{% endif %}
+
+        <form class="upload" method="post" enctype="multipart/form-data" action="{% url 'import_flow' issue.id %}">
+            {% csrf_token %}
+            <input type="file" name="flow" accept=".json" required>
+            <button class="secondary" type="submit">{% if issue.flow %}Replace recording{% else %}Import recording{% endif %}</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Evidence</h2>
+        {% if has_evidence %}
+        <img src="{% url 'evidence' issue.id 'screenshot.png' %}?t={{ issue.last_run_at|date:'U' }}"
+             alt="The page at the end of the run">
+        <p><a href="{% url 'evidence' issue.id 'trace.zip' %}">Download trace</a>
+           (open it at trace.playwright.dev)</p>
+        {% else %}
+        <p class="muted">A screenshot appears here after a run.</p>
+        {% endif %}
+        {% if issue.flow %}
+        <p><a href="{% url 'download_test' issue.id %}">Download regression test</a></p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
