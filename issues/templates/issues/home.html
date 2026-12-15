@@ -85,7 +85,7 @@
                         ISSUE #{{ issue.id }}
                     </span>
 
-                    <span class="badge {{ issue.last_test_result|lower }}">
+                    <span class="badge {{ issue.last_test_result|slugify }}">
                         {{ issue.last_test_result }}
                     </span>
 
@@ -190,6 +190,31 @@
                     {% endif %}
 
                 </div>
+
+                <h4>Chrome Recorder flow</h4>
+
+                <form method="POST" enctype="multipart/form-data"
+                      action="{% url 'import_flow' issue.id %}">
+                    {% csrf_token %}
+                    <input type="file" name="flow" accept=".json" required>
+                    <button type="submit">Import Flow</button>
+                </form>
+
+                {% if issue.flow %}
+                    <p class="muted">{{ issue.flow|length }} steps imported.</p>
+
+                    <form method="POST" action="{% url 'run_flow' issue.id %}">
+                        {% csrf_token %}
+                        <button type="submit">Run Flow</button>
+                    </form>
+
+                    {% if issue.last_test_result != "Not tested" %}
+                        <p>
+                            <a href="{% url 'evidence' issue.id 'screenshot.png' %}">Screenshot</a> |
+                            <a href="{% url 'evidence' issue.id 'trace.zip' %}">Playwright trace</a>
+                        </p>
+                    {% endif %}
+                {% endif %}
 
             </article>
 

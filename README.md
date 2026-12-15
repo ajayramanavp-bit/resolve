@@ -76,9 +76,30 @@ Start the application:
 
 Open http://127.0.0.1:8000/ in your browser.
 
+## Replaying a Chrome Recorder flow
+
+1. In Chrome DevTools, open the Recorder panel and record the steps that show the bug.
+2. Use **Add assertion** as the last step to describe what *should* appear.
+3. Export the recording as JSON and import it on the issue.
+4. Click **Run Flow**.
+
+| Verdict | Meaning |
+| --- | --- |
+| Reproduced | The expected result did not appear |
+| Not reproduced | The expected result appeared |
+| Could not run | An earlier step failed, so nothing is proven |
+
+Only addresses in `RESOLVE_ALLOWED_ORIGINS` can be opened (comma-separated).
+Password fields are not stored: set `RESOLVE_TEST_PASSWORD` on the server.
+Traces can contain typed values, so use test accounts only.
+
+Supported steps: navigate, click, change, Enter/Tab/Escape, waitForElement.
+Redirects and in-page requests to other addresses are not restricted, and
+there is no login yet, so run Resolve locally only.
+
 ## Running Application Tests
 
-    python -m pytest issues/test_resolve.py -v
+    python -m pytest -v
 
 ## NLP-Based Similarity Detection
 

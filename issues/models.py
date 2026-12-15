@@ -23,5 +23,8 @@ class Issue(models.Model):
 
     similarity_score = models.FloatField(default=0)
     recorded_actions = models.JSONField(default=list, blank=True)
+    flow = models.JSONField(default=list, blank=True)
+    ever_reproduced = models.BooleanField(default=False)
+
     def __str__(self):
         return self.title

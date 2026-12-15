@@ -229,3 +229,18 @@ footer {
         grid-template-columns: 1fr;
     }
 }
+
+.not-reproduced {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.reproduced {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.could-not-run {
+    background: #fef3c7;
+    color: #92400e;
+}
