@@ -95,7 +95,3 @@ python -m pytest -v
 - Passwords are not stored, but traces can contain typed values. Use test accounts.
 - Runs happen inside the web request, so slow flows make the page wait.
 
-## How I built this
-
-I took help from AI (Claude) to build this project. I am learning how the
-code works, testing it and improving it step by step.
