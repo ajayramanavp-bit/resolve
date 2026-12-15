@@ -9,7 +9,7 @@ EXPECTED = {
 def reproduce_bug(actions=None):
 
     if not actions:
-        actions = ["login"]
+        return "Error", "No recorded actions to replay."
 
     errors = []
 
