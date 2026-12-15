@@ -80,3 +80,15 @@ def test_script_generation():
     assert "#search" in code
 
     compile(code, "generated_test.py", "exec")
+
+
+@pytest.mark.django_db
+def test_run_without_recording_is_rejected(client):
+    issue = Issue.objects.create(title="No steps", description="Nothing recorded")
+
+    response = client.post(f"/test/{issue.id}/")
+    issue.refresh_from_db()
+
+    assert response.status_code == 400
+    assert issue.last_test_result == "Not tested"
+

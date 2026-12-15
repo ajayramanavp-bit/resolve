@@ -57,6 +57,9 @@ def run_test(request, issue_id):
 
     issue = get_object_or_404(Issue, id=issue_id)
 
+    if not issue.recorded_actions:
+        return HttpResponseBadRequest("Record actions first")
+
     result, details = reproduce_bug(issue.recorded_actions)
 
     issue.previous_test_result = issue.last_test_result
