@@ -9,3 +9,4 @@ db.sqlite3
 test_issue_*.py
 playwright-report/
 test-results/
+evidence/
