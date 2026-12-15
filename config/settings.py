@@ -30,6 +30,15 @@ DEBUG = True
 
 ALLOWED_HOSTS = []
 
+# Resolve only replays imported flows against these addresses.
+RESOLVE_ALLOWED_ORIGINS = os.environ.get(
+    "RESOLVE_ALLOWED_ORIGINS",
+    "http://127.0.0.1:8000,http://localhost:8000"
+).split(",")
+
+# Screenshots and traces from replays.
+EVIDENCE_ROOT = BASE_DIR / "evidence"
+
 
 # Application definition
 
